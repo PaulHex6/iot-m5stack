@@ -1,0 +1,7 @@
+{
+  "api_url": "https://atom-test.free.beeceptor.com/events",
+  "threshold": 0.030,
+  "device_id": "device-001",
+  "ota_url_base": "",
+  "ota_interval_sec": 21600
+}

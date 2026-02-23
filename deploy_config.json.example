@@ -1,0 +1,11 @@
+{
+  "host":       "your-server.example.com",
+  "port":       22,
+  "username":   "your-ssh-username",
+  "password":   "your-ssh-password",
+  "remote_dir": "/home/username/public_html/iot-firmware",
+  "base_url":   "https://your-server.example.com/iot-firmware",
+  "device_id":  "atom-001",
+  "version":    "1.7",
+  "local_dir":  ""
+}

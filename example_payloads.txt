@@ -1,0 +1,144 @@
+Example payloads sent by the device to the backend
+Endpoint: POST /events
+Format: JSON array (batch), even for a single event
+
+========================================
+REQUEST BODY
+========================================
+
+The device always sends an array — one or more events at a time:
+
+[
+  { ...event1 },
+  { ...event2 }
+]
+
+========================================
+1. WORKING_START
+========================================
+
+Sent when the machine starts running (after MIN_WORK_SEC=5s of continuous vibration).
+ts = timestamp of the START of vibration (not delayed by MIN_WORK_SEC).
+
+[
+  {
+    "status": "WORKING_START",
+    "ts": 1740312600,
+    "device_id": "atom-001",
+    "debug": {
+      "uptime_sec": 3612,
+      "mem_free": 47104,
+      "rssi": -62,
+      "queue_depth": 0,
+      "i2c_errors": 0,
+      "firmware": "1.7",
+      "crash_count": 0
+    }
+  }
+]
+
+========================================
+2. WORKING_STOP
+========================================
+
+Sent when the machine stops (after COOLDOWN_SEC=5s without vibration).
+duration_sec = time from START to last detected vibration.
+
+[
+  {
+    "status": "WORKING_STOP",
+    "ts": 1740313245,
+    "duration_sec": 638.5,
+    "device_id": "atom-001",
+    "debug": {
+      "uptime_sec": 4255,
+      "mem_free": 46080,
+      "rssi": -65,
+      "queue_depth": 1,
+      "i2c_errors": 0,
+      "firmware": "1.7",
+      "crash_count": 0
+    }
+  }
+]
+
+========================================
+3. HEARTBEAT
+========================================
+
+Sent every 60 seconds regardless of machine state.
+accel_x/y/z — latest accelerometer readings in g.
+vibration — average vibration over the last window (5 samples × 50 ms).
+
+[
+  {
+    "status": "HEARTBEAT",
+    "ts": 1740312660,
+    "device_id": "atom-001",
+    "accel_x": 0.023,
+    "accel_y": -0.012,
+    "accel_z": 1.003,
+    "vibration": 0.0031,
+    "debug": {
+      "uptime_sec": 3672,
+      "mem_free": 47616,
+      "rssi": -61,
+      "queue_depth": 0,
+      "i2c_errors": 0,
+      "firmware": "1.7",
+      "crash_count": 0
+    }
+  }
+]
+
+========================================
+4. BATCH — multiple events at once
+========================================
+
+When the device had a backlog (e.g. temporary WiFi loss):
+
+[
+  {
+    "status": "WORKING_START",
+    "ts": 1740312600,
+    "device_id": "atom-001",
+    "debug": { "uptime_sec": 3612, "mem_free": 47104, "rssi": -62, "queue_depth": 2, "i2c_errors": 0, "firmware": "1.7", "crash_count": 0 }
+  },
+  {
+    "status": "WORKING_STOP",
+    "ts": 1740313245,
+    "duration_sec": 638.5,
+    "device_id": "atom-001",
+    "debug": { "uptime_sec": 4255, "mem_free": 46080, "rssi": -65, "queue_depth": 1, "i2c_errors": 0, "firmware": "1.7", "crash_count": 0 }
+  },
+  {
+    "status": "HEARTBEAT",
+    "ts": 1740313260,
+    "device_id": "atom-001",
+    "accel_x": 0.001,
+    "accel_y": 0.003,
+    "accel_z": 0.998,
+    "vibration": 0.0022,
+    "debug": { "uptime_sec": 4270, "mem_free": 45568, "rssi": -63, "queue_depth": 0, "i2c_errors": 0, "firmware": "1.7", "crash_count": 0 }
+  }
+]
+
+========================================
+debug field reference
+========================================
+
+uptime_sec  — seconds since device boot
+mem_free    — free heap memory in bytes (ESP32 has ~100 KB available)
+rssi        — WiFi signal strength in dBm (field absent = offline at event time)
+queue_depth — event queue depth at the time the event was created
+i2c_errors  — total I2C errors since boot (0 = all OK)
+firmware    — firmware version
+crash_count — number of crashes on the previous boot (0 = normal start)
+
+NOTES:
+- ts = UNIX timestamp (seconds since 1970-01-01 UTC)
+- Device converts from ESP epoch (2000-01-01) by adding 946684800
+- HEARTBEAT while machine is running: vibration > threshold (typically > 0.035g)
+- HEARTBEAT while idle: vibration < 0.005g typically
+- crash_count > 0 means the previous boot ended in a crash (or OTA update)
+- crash_count >= 5 in the previous cycle means a firmware rollback occurred

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+previous/
+
+# Sensitive data — do not commit
+secrets.json
+config.json
+deploy_config.json
+
+# Runtime state — do not commit
+crash_count.json
+force_ap.flag
+manifest.json
+
+# Virtual environment
+.venv/
+venv/
+env/
